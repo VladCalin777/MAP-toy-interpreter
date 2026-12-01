@@ -88,7 +88,7 @@ class StmtTest {
 
         controller.allStep();
 
-        assertEquals(1, state.getOut().toList().size(), "Lista Out ar trebui să conțină exact un element.");
-        assertEquals(new BoolValue(true), state.getOut().toList().get(0), "Rezultatul lui 1 != 2 ar trebui să fie true.");
+        assertEquals(1, state.getOut().toList().size(), "Lista Out trebuie sa contina exact un element.");
+        assertEquals(new BoolValue(true), state.getOut().toList().get(0), "Rezultatul lui 1 != 2 ar trebui sa fie true.");
     }
 }
