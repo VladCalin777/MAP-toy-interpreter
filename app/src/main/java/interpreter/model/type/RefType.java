@@ -6,7 +6,7 @@ import interpreter.model.value.RefValue;
 public record RefType(IType inner) implements IType {
     @Override
     public IValue defaultValue() {
-        return new RefValue(0, inner); // adresa 0 reprezintă null
+        return new RefValue(0, inner); // adresa 0 reprezinta null
     }
 
     @Override
