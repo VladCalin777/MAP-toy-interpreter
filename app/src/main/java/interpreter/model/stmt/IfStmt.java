@@ -10,7 +10,7 @@ import interpreter.model.PrgState;
 public record IfStmt(IExp cond, IStmt thenS, IStmt elseS) implements IStmt {
     @Override
     public PrgState execute(PrgState state) throws MyException {
-        IValue val = cond.eval(state.getSymTable());
+        IValue val = cond.eval(state.getSymTable(), state.getHeap());;
         if (!(val instanceof BoolValue(boolean b))) {
             throw new StatementException("expresia conditionala nu e de tipul bool");
         }

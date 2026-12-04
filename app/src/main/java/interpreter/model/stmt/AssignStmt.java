@@ -13,7 +13,7 @@ public record AssignStmt(String id, IExp exp) implements IStmt {
         if (!symTable.isDefined(id)) {
             throw new StatementException("variabila " + id + "nu a fost declarata");
         }
-        IValue val = exp.eval(symTable);
+        IValue val = exp.eval(symTable, state.getHeap());;
         if (!val.getType().equals(symTable.lookup(id).getType())) {
             throw new StatementException("tipul variabilei " + id + " si tipul expresiei nu se potrivesc");
         }

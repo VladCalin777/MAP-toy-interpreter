@@ -6,6 +6,7 @@ import interpreter.model.adt.MyDictionary;
 import interpreter.model.exp.*;
 import interpreter.model.value.*;
 import org.junit.jupiter.api.Test;
+import interpreter.model.adt.MyHeap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -16,7 +17,7 @@ class ExpTest {
         IExp exp = new ValueExp(new IntValue(5));
         IDictionary<String, IValue> symTable = new MyDictionary<>();
 
-        assertEquals(new IntValue(5), exp.eval(symTable));
+        assertEquals(new IntValue(5), exp.eval(symTable, new MyHeap()));
     }
 
     @Test
@@ -25,7 +26,7 @@ class ExpTest {
         symTable.put("x", new IntValue(10));
 
         IExp exp = new VarExp("x");
-        assertEquals(new IntValue(10), exp.eval(symTable));
+        assertEquals(new IntValue(10), exp.eval(symTable, new MyHeap()));
     }
 
     @Test
@@ -34,6 +35,6 @@ class ExpTest {
         IExp exp = new ArithExp(ArithOP.ADD, new ValueExp(new IntValue(2)), new ValueExp(new IntValue(3)));
         IDictionary<String, IValue> symTable = new MyDictionary<>();
 
-        assertEquals(new IntValue(5), exp.eval(symTable));
+        assertEquals(new IntValue(5), exp.eval(symTable, new MyHeap()));
     }
 }
