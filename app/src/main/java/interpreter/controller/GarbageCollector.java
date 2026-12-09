@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 public final class GarbageCollector {
     private GarbageCollector() {}
 
+    //d
     public static Set<Integer> getAddrFromSymTable(Collection<IValue> symTableValues) {
         return symTableValues.stream()
                 .filter(v -> v instanceof RefValue)

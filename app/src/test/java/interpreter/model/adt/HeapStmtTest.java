@@ -39,7 +39,7 @@ class HeapStmtTest {
     }
 
     @Test
-    void newAllocatesAndUpdatesVariableAndErrorsThrow() {
+    void newAllocatesAndUpdatesVariableAndErrorsThrow() throws MyException {
         assertDoesNotThrow(() -> new NewStmt("v", new ValueExp(new IntValue(20))).execute(state));
         assertEquals(new RefValue(1, new IntType()), state.getSymTable().lookup("v"));
         assertEquals(new IntValue(20), state.getHeap().get(1));
