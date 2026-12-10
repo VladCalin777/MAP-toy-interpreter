@@ -1,19 +1,19 @@
 package interpreter.model.stmt;
 
 import interpreter.exceptions.MyException;
+import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
-import interpreter.model.PrgState;
+
+import java.util.Optional;
 
 public record PrintStmt(IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
-        var out = state.getOut();
-        IValue val = exp.eval(state.getSymTable(), state.getHeap());;
-        out.add(val);
-        return state;
+    public Optional<PrgState> execute(PrgState state) throws MyException {
+        IValue val = exp.eval(state.getSymTable(), state.getHeap());
+        state.getOut().add(val);
+        return Optional.empty();
     }
-    //2
 
     @Override
     public String toString() {
