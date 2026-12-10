@@ -8,25 +8,26 @@ import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.Optional;
 
 public record ClosedRFileStmt(IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
-        if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue fileName))
-            throw new StatementException("closeRFile: " + exp + " is not a string");
-
+    public Optional<PrgState> execute(PrgState state) throws MyException {
+        if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue fileName)) {
+            throw new StatementException("closeRFile: expression is not a string");
+        }
         var fileTable = state.getFileTable();
-        if (!fileTable.isDefined(fileName))
-            throw new StatementException("closeRFile: file " + fileName + " is not open");
-
+        if (!fileTable.isDefined(fileName)) {
+            throw new StatementException("closeRFile: file is not open: " + fileName.val());
+        }
         BufferedReader reader = fileTable.lookup(fileName);
         try {
             reader.close();
+            fileTable.remove(fileName);
         } catch (IOException e) {
-            throw new StatementException("closeRFile: I/O error closing " + fileName + ": " + e.getMessage());
+            throw new StatementException("closeRFile: cannot close " + fileName.val() + ": " + e.getMessage());
         }
-        fileTable.remove(fileName);
-        return state;
+        return Optional.empty();
     }
 
     @Override
