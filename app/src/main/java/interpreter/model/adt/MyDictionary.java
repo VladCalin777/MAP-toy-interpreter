@@ -7,6 +7,15 @@ public class MyDictionary<K,V> implements IDictionary<K,V> {
     private final Map<K,V> map= new HashMap<>();
 
     @Override
+    public synchronized IDictionary<K, V> copy() {
+        MyDictionary<K, V> clone = new MyDictionary<>();
+        for (Map.Entry<K, V> entry : map.entrySet()) {
+            clone.put(entry.getKey(), entry.getValue());
+        }
+        return clone;
+    }
+
+    @Override
     public boolean isDefined(K key){
         return map.containsKey(key);
     }

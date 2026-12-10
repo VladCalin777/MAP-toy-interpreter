@@ -1,18 +1,14 @@
 package interpreter.model;
 
-import interpreter.model.adt.IDictionary;
-import interpreter.model.adt.IHeap;
-import interpreter.model.adt.IList;
-import interpreter.model.adt.IStack;
-import interpreter.model.adt.MyDictionary;
-import interpreter.model.adt.MyHeap;
-import interpreter.model.adt.MyStack;
-import interpreter.model.adt.Mylist;
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
+import interpreter.model.adt.*;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
+import java.util.Optional;
 import java.util.TreeMap;
 
 public class PrgState {
@@ -22,6 +18,13 @@ public class PrgState {
     private IDictionary<StringValue, BufferedReader> fileTable;
     private IHeap heap;
     private final IStmt originalProgram;
+
+    private final int id;
+    private static int nextId = 1;
+
+    private static synchronized int newId() {
+        return nextId++;
+    }
 
     public PrgState(IStack<IStmt> exeStack,
                     IDictionary<String, IValue> symTable,
@@ -35,6 +38,7 @@ public class PrgState {
         this.fileTable = fileTable;
         this.heap = heap;
         this.originalProgram = program;
+        this.id = newId();
         this.exeStack.push(program);
     }
 
@@ -49,52 +53,42 @@ public class PrgState {
         );
     }
 
-    public IStack<IStmt> getExeStack() {
-        return exeStack;
+    public int getId() {
+        return id;
     }
 
-    public void setExeStack(IStack<IStmt> exeStack) {
-        this.exeStack = exeStack;
+    public boolean isNotCompleted() {
+        return !exeStack.isEmpty();
     }
 
-    public IDictionary<String, IValue> getSymTable() {
-        return symTable;
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty()) {
+            throw new StatementException("program state stack is empty");
+        }
+        IStmt crtStmt = exeStack.pop();
+        return crtStmt.execute(this);
     }
 
-    public void setSymTable(IDictionary<String, IValue> symTable) {
-        this.symTable = symTable;
-    }
+    public IStack<IStmt> getExeStack() { return exeStack; }
+    public void setExeStack(IStack<IStmt> exeStack) { this.exeStack = exeStack; }
 
-    public IList<IValue> getOut() {
-        return out;
-    }
+    public IDictionary<String, IValue> getSymTable() { return symTable; }
+    public void setSymTable(IDictionary<String, IValue> symTable) { this.symTable = symTable; }
 
-    public void setOut(IList<IValue> out) {
-        this.out = out;
-    }
+    public IList<IValue> getOut() { return out; }
+    public void setOut(IList<IValue> out) { this.out = out; }
 
-    public IDictionary<StringValue, BufferedReader> getFileTable() {
-        return fileTable;
-    }
+    public IDictionary<StringValue, BufferedReader> getFileTable() { return fileTable; }
+    public void setFileTable(IDictionary<StringValue, BufferedReader> fileTable) { this.fileTable = fileTable; }
 
-    public void setFileTable(IDictionary<StringValue, BufferedReader> fileTable) {
-        this.fileTable = fileTable;
-    }
+    public IHeap getHeap() { return heap; }
+    public void setHeap(IHeap heap) { this.heap = heap; }
 
-    public IHeap getHeap() {
-        return heap;
-    }
-
-    public void setHeap(IHeap heap) {
-        this.heap = heap;
-    }
-
-    public IStmt getOriginalProgram() {
-        return originalProgram;
-    }
+    public IStmt getOriginalProgram() { return originalProgram; }
 
     public String toLogString() {
         var sb = new StringBuilder();
+        sb.append("Id: ").append(id).append('\n');
         sb.append("ExeStack:\n");
         exeStack.toList().forEach(s -> sb.append(s).append('\n'));
         sb.append("SymTable:\n");
@@ -112,7 +106,8 @@ public class PrgState {
 
     @Override
     public String toString() {
-        return "ExeStack:\n" + exeStack +
+        return "Id: " + id +
+                "\nExeStack:\n" + exeStack +
                 "\nSymTable:\n" + symTable +
                 "\nOut:\n" + out +
                 "\nFileTable:\n" + fileTable +
