@@ -1,7 +1,6 @@
 package interpreter.model.adt;
 
 import interpreter.controller.Controller;
-import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.type.IntType;
@@ -26,7 +25,7 @@ class ControllerA4Test {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws Exception {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
@@ -52,26 +51,26 @@ class ControllerA4Test {
     }
 
     @Test
-    void ex7Prints20And25() throws MyException {
+    void ex7Prints20And25() throws Exception {
         PrgState s = run(Examples.EX7);
         assertEquals(List.of(new IntValue(20), new IntValue(25)), s.getOut().toList());
     }
 
     @Test
-    void ex8UpdatesHeapAndPrints20And35() throws MyException {
+    void ex8UpdatesHeapAndPrints20And35() throws Exception {
         PrgState s = run(Examples.EX8);
         assertEquals(List.of(new IntValue(20), new IntValue(35)), s.getOut().toList());
         assertEquals(Map.of(1, new IntValue(30)), s.getHeap().getContent());
     }
 
     @Test
-    void ex9Prints20WithSafeGarbageCollector() throws MyException {
+    void ex9Prints20WithSafeGarbageCollector() throws Exception {
         PrgState s = run(Examples.EX9);
         assertEquals(List.of(new IntValue(20)), s.getOut().toList());
     }
 
     @Test
-    void ex10WhileLoopPrintsCountdown() throws MyException {
+    void ex10WhileLoopPrintsCountdown() throws Exception {
         PrgState s = run(Examples.EX10);
         assertEquals(List.of(
                 new IntValue(4),

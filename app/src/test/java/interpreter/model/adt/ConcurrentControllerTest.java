@@ -1,7 +1,7 @@
-package interpreter.controller;
+package interpreter.model.adt;
 
+import interpreter.controller.Controller;
 import interpreter.model.PrgState;
-import interpreter.model.adt.MyStack;
 import interpreter.model.exp.ValueExp;
 import interpreter.model.stmt.*;
 import interpreter.model.type.IntType;
@@ -39,16 +39,15 @@ class ConcurrentControllerTest {
     }
 
     @Test
-    void ex11RunsConcurrentlyAndProducesExpectedStateAndOutput() throws Exception {
-        PrgState main = PrgState.of(Examples.EX11);
-        var repo = new Repository(main, dir.resolve("log11.txt").toString());
+    void ex12RunsConcurrentlyAndProducesExpectedStateAndOutput() throws Exception {
+        PrgState main = PrgState.of(Examples.EX12);
+        var repo = new Repository(main, dir.resolve("log12.txt").toString());
         new Controller(repo, false).allStep();
 
         assertEquals(new IntValue(10), main.getSymTable().lookup("v"));
         assertEquals(new RefValue(1, new IntType()), main.getSymTable().lookup("a"));
         assertEquals(Map.of(1, new IntValue(30)), main.getHeap().getContent());
 
-        // Ordinea print-urilor între thread-uri poate varia, verificăm mulțimea de 4 valori
         var out = main.getOut().toList();
         assertEquals(4, out.size());
         assertTrue(out.containsAll(List.of(new IntValue(10), new IntValue(32), new IntValue(30))));
@@ -56,32 +55,19 @@ class ConcurrentControllerTest {
 
     @Test
     void garbageCollectorKeepsLocationReachableOnlyFromChildSymTable() throws Exception {
-        // Părintele alocă o variabilă pe care o va suprascrie, iar copilul păstrează vechea referință
-        IStmt program = new CompStmt(new VarDeclStmt("a", new RefType(new IntType())),
-                new CompStmt(new NewStmt("a", new ValueExp(new IntValue(99))),
-                        new CompStmt(new ForkStmt(new NopStmt()),
-                                new NewStmt("a", new ValueExp(new IntValue(50))))));
+        PrgState main = PrgState.of(new NopStmt());
+        new VarDeclStmt("a", new RefType(new IntType())).execute(main);
+        new NewStmt("a", new ValueExp(new IntValue(99))).execute(main);
 
-        PrgState main = PrgState.of(program);
-        var repo = new Repository(main, dir.resolve("gc.txt").toString());
-        var controller = new Controller(repo, false);
+        // Copilul primește o copie a SymTable-ului (a -> (1, int))
+        PrgState child = new ForkStmt(new NopStmt()).execute(main).orElseThrow();
 
-        // Executăm până după fork și suprascrierea din părinte, înainte ca copilul să termine
-        PrgState child = new PrgState(
-                new MyStack<>(),
-                main.getSymTable().copy(),
-                main.getOut(),
-                main.getFileTable(),
-                main.getHeap(),
-                new NopStmt()
-        );
-        new VarDeclStmt("a", new RefType(new IntType())).execute(child);
-        new NewStmt("a", new ValueExp(new IntValue(99))).execute(child);
-        // Adresa 1 este doar în child, adresa 2 doar în main
+        // Părintele suprascrie 'a' cu adresa 2; adresa 1 rămâne accesibilă doar din copil
         new NewStmt("a", new ValueExp(new IntValue(50))).execute(main);
 
+        var repo = new Repository(main, dir.resolve("gc.txt").toString());
         repo.setPrgList(List.of(main, child));
-        controller.allStep();
+        new Controller(repo, false).allStep();
 
         assertEquals(Map.of(
                 1, new IntValue(99),
