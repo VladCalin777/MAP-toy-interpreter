@@ -31,7 +31,7 @@ class ExpTest {
 
     @Test
     void testArithExp() throws MyException {
-        // 2 + 3 = 5
+        // 2 + 3 = 5 dd
         IExp exp = new ArithExp(ArithOP.ADD, new ValueExp(new IntValue(2)), new ValueExp(new IntValue(3)));
         IDictionary<String, IValue> symTable = new MyDictionary<>();
 
